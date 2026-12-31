@@ -34,7 +34,7 @@ parking_lot.workspace = true
 reqwest.workspace = true
 chrono.workspace = true
 uuid.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"
