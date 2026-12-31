@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout jellyx.tv-desktop
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: jellyxtv-escritorio
 
@@ -41,7 +41,7 @@ jobs:
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
 
       - name: Checkout shared UI (jellyx.tv-smartv)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: axtentz/jellyx.tv-smartv
           ref: ${{ steps.smarttv.outputs.ref }}
@@ -131,7 +131,7 @@ jobs:
 
     steps:
       - name: Checkout jellyx.tv-desktop
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: jellyxtv-escritorio
 
@@ -148,7 +148,7 @@ jobs:
           echo "ref=$ref" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Checkout shared UI (jellyx.tv-smartv)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: axtentz/jellyx.tv-smartv
           ref: ${{ steps.smarttv.outputs.ref }}
