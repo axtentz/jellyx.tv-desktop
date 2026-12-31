@@ -1,0 +1,15 @@
+[package]
+name = "jellyx-os"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+jellyx-core = { path = "../jellyx-core" }
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+parking_lot.workspace = true
+thiserror.workspace = true

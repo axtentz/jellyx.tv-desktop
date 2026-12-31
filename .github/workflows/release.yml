@@ -1,0 +1,372 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0-beta.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-linux:
+    name: Build Linux Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout jellyx.tv-desktop
+        uses: actions/checkout@v4
+        with:
+          path: jellyxtv-escritorio
+
+      - name: Resolve smarttv ref
+        id: smarttv
+        working-directory: jellyxtv-escritorio
+        run: |
+          REF="main"
+          if [ -f .smarttv-ref ]; then
+            RAW="$(tr -d '[:space:]' < .smarttv-ref)"
+            if [ -n "$RAW" ]; then
+              REF="$RAW"
+            fi
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout shared UI (jellyx.tv-smartv)
+        uses: actions/checkout@v4
+        with:
+          repository: axtentz/jellyx.tv-smartv
+          ref: ${{ steps.smarttv.outputs.ref }}
+          path: jellyx-smarttv
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libmpv-dev \
+            libayatana-appindicator3-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            librsvg2-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            patchelf
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: jellyxtv-escritorio/frontend/package-lock.json
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: jellyxtv-escritorio
+
+      - name: Build frontend
+        working-directory: jellyxtv-escritorio
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run typecheck
+          npm --prefix frontend run build
+
+      - name: Run Rust workspace tests
+        working-directory: jellyxtv-escritorio
+        run: cargo test --workspace
+
+      - name: Build Tauri Linux bundles (.deb / .AppImage)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: jellyxtv-escritorio
+          args: --bundles deb,appimage
+
+      - name: Package standardized Linux release assets
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          rm -rf release-linux
+          mkdir -p release-linux
+          DEB="$(ls jellyxtv-escritorio/target/release/bundle/deb/*.deb | head -n 1 || true)"
+          if [ -n "$DEB" ]; then
+            cp "$DEB" "release-linux/JellyX_Desktop_Linux_x64_${TAG}.deb"
+          fi
+          APPIMG="$(ls jellyxtv-escritorio/target/release/bundle/appimage/*.AppImage | head -n 1 || true)"
+          if [ -n "$APPIMG" ]; then
+            cp "$APPIMG" "release-linux/JellyX_Desktop_Linux_x64_${TAG}.AppImage"
+          fi
+          mkdir -p portable-linux
+          cp jellyxtv-escritorio/target/release/jellyxtv-escritorio portable-linux/
+          cp jellyxtv-escritorio/src-tauri/icons/icon.png portable-linux/jellyxtv.png
+          cp jellyxtv-escritorio/README.md portable-linux/README.md
+          tar -czf "release-linux/JellyX_Desktop_Linux_x64_${TAG}.tar.gz" -C portable-linux .
+          ls -lh release-linux
+
+      - name: Upload Linux release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release-linux/*
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout jellyx.tv-desktop
+        uses: actions/checkout@v4
+        with:
+          path: jellyxtv-escritorio
+
+      - name: Resolve smarttv ref
+        id: smarttv
+        shell: pwsh
+        working-directory: jellyxtv-escritorio
+        run: |
+          $ref = "main"
+          if (Test-Path ".smarttv-ref") {
+            $raw = (Get-Content ".smarttv-ref" -Raw).Trim()
+            if ($raw) { $ref = $raw }
+          }
+          echo "ref=$ref" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Checkout shared UI (jellyx.tv-smartv)
+        uses: actions/checkout@v4
+        with:
+          repository: axtentz/jellyx.tv-smartv
+          ref: ${{ steps.smarttv.outputs.ref }}
+          path: jellyx-smarttv
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: jellyxtv-escritorio/frontend/package-lock.json
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: jellyxtv-escritorio
+
+      - name: Download libmpv-2.dll (x86_64)
+        shell: pwsh
+        run: |
+          $mpvDir = Join-Path $env:GITHUB_WORKSPACE "jellyxtv-escritorio\src-tauri\libmpv"
+          New-Item -ItemType Directory -Force -Path $mpvDir | Out-Null
+          $apiUrl = "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest"
+          $release = Invoke-RestMethod -Uri $apiUrl -Headers @{ "User-Agent" = "jellyxtv-ci" }
+          $asset = $release.assets | Where-Object { $_.name -match "^mpv-dev-x86_64-.*\.7z$" -and $_.name -notmatch "v3" } | Select-Object -First 1
+          if (-not $asset) {
+            $asset = $release.assets | Where-Object { $_.name -match "^mpv-dev-x86_64-.*\.7z$" } | Select-Object -First 1
+          }
+          if (-not $asset) {
+            throw "Could not locate mpv-dev-x86_64 archive in latest shinchiro release"
+          }
+          $archivePath = Join-Path $env:RUNNER_TEMP $asset.name
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archivePath
+          7z x $archivePath "-o$env:RUNNER_TEMP\mpv-dev" -y | Out-Null
+          $dll = Get-ChildItem -Path "$env:RUNNER_TEMP\mpv-dev" -Recurse -Filter "libmpv-2.dll" | Select-Object -First 1
+          if (-not $dll) {
+            throw "libmpv-2.dll not found in extracted archive"
+          }
+          Copy-Item $dll.FullName -Destination (Join-Path $mpvDir "libmpv-2.dll") -Force
+          Copy-Item $dll.FullName -Destination (Join-Path $env:GITHUB_WORKSPACE "jellyxtv-escritorio\src-tauri\libmpv-2.dll") -Force
+
+      - name: Build frontend
+        working-directory: jellyxtv-escritorio
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run typecheck
+          npm --prefix frontend run build
+
+      - name: Run Rust workspace tests
+        working-directory: jellyxtv-escritorio
+        run: cargo test --workspace
+
+      - name: Build Tauri Windows bundles (.exe / .msi)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: jellyxtv-escritorio
+          args: --bundles nsis,msi
+
+      - name: Package standardized Windows release assets
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          New-Item -ItemType Directory -Force -Path release-windows | Out-Null
+          $exe = Get-ChildItem "jellyxtv-escritorio\target\release\bundle\nsis\*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($exe) {
+            Copy-Item $exe.FullName "release-windows\JellyX_Desktop_Windows_x64_${env:TAG}-setup.exe" -Force
+          }
+          $msi = Get-ChildItem "jellyxtv-escritorio\target\release\bundle\msi\*.msi" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($msi) {
+            Copy-Item $msi.FullName "release-windows\JellyX_Desktop_Windows_x64_${env:TAG}.msi" -Force
+          }
+          New-Item -ItemType Directory -Force -Path portable-win | Out-Null
+          Copy-Item "jellyxtv-escritorio\target\release\jellyxtv-escritorio.exe" "portable-win\" -Force
+          Copy-Item "jellyxtv-escritorio\src-tauri\libmpv-2.dll" "portable-win\" -Force
+          Copy-Item "jellyxtv-escritorio\README.md" "portable-win\README.md" -Force
+          Compress-Archive -Path "portable-win\*" -DestinationPath "release-windows\JellyX_Desktop_Windows_x64_${env:TAG}-portable.zip" -Force
+          Get-ChildItem release-windows
+
+      - name: Upload Windows release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release-windows/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-linux, build-windows]
+
+    steps:
+      - name: Download Linux assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-linux
+          path: release-assets
+
+      - name: Download Windows assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: release-assets
+
+      - name: Generate SHA-256 checksums & build-manifest.json
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          IS_PRERELEASE="false"
+          if echo "$TAG" | grep -qE -- '-(alpha|beta|rc)'; then
+            IS_PRERELEASE="true"
+          fi
+          echo "prerelease=$IS_PRERELEASE" >> "$GITHUB_ENV"
+
+          (
+            cd release-assets
+            sha256sum * > SHA256SUMS.txt
+            for f in *; do
+              [ "$f" = "SHA256SUMS.txt" ] && continue
+              sha256sum "$f" > "${f}.sha256"
+            done
+          )
+
+          node - <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { TAG, REPO, COMMIT, prerelease } = process.env;
+          const files = fs.readdirSync('release-assets')
+            .filter((f) => !f.endsWith('.sha256') && f !== 'SHA256SUMS.txt' && f !== 'build-manifest.json')
+            .sort();
+          const assets = files.map((name) => {
+            const buf = fs.readFileSync(path.join('release-assets', name));
+            const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+            const lower = name.toLowerCase();
+            const platform = lower.includes('windows')
+              ? 'windows-x64'
+              : lower.includes('linux')
+                ? 'linux-x64'
+                : 'unknown';
+            return {
+              name,
+              platform,
+              size: buf.length,
+              sha256,
+              downloadUrl: `https://github.com/${REPO}/releases/download/${TAG}/${name}`,
+            };
+          });
+          const manifest = {
+            app: 'JellyX.TV Desktop',
+            repo: REPO,
+            tag: TAG,
+            version: TAG.replace(/^v/, ''),
+            prerelease: prerelease === 'true',
+            commit: COMMIT,
+            publishedAt: new Date().toISOString(),
+            assets,
+          };
+          fs.writeFileSync('release-assets/build-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+          NODE
+
+          ls -lh release-assets
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release-assets/*.deb
+            release-assets/*.AppImage
+            release-assets/*.tar.gz
+            release-assets/*.exe
+            release-assets/*.msi
+            release-assets/*.zip
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cat > release-notes.md <<EOF
+          ## English
+
+          Beta release **${TAG}** of **JellyX.TV Desktop** (Linux & Windows, Rust + Tauri v2 + embedded \`libmpv\`):
+
+          - Native \`libmpv\` playback with hardware decoding (\`vaapi\` / \`auto-safe\`), embedded ASS/SSA/PGS & external subtitles.
+          - 1:1 Kotlin TV iconography, Material3 TV player bar (\`122px\`), 5s OSD auto-hide, centered drawers/modals, and Floating Mini-Player (\`P\`, including Hyprland floating + pin support).
+          - Clean public beta build (**no** private telemetry secrets embedded).
+          - Standardized checksums (\`SHA256SUMS.txt\`), \`build-manifest.json\`, and GitHub Build Provenance attestations.
+
+          ---
+
+          ## Español
+
+          Lanzamiento beta **${TAG}** de **JellyX.TV Desktop** (Linux y Windows, Rust + Tauri v2 + \`libmpv\` embebido):
+
+          - Reproducción nativa con \`libmpv\`, aceleración por hardware (\`vaapi\` / \`auto-safe\`), subtítulos embebidos ASS/SSA/PGS y externos.
+          - Iconografía Kotlin TV 1:1, barra Material3 TV (\`122px\`), auto-hide OSD de 5s, drawers/modales centrados y **Ventana Flotante** (\`P\`, con soporte nativo en Hyprland).
+          - Compilación beta pública limpia (**sin** secretos privados de telemetría embebidos).
+          - Checksums estandarizados (\`SHA256SUMS.txt\`), \`build-manifest.json\` y firmas de procedencia en GitHub Actions.
+          EOF
+
+          PRERELEASE_FLAG=""
+          if [ "$prerelease" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "JellyX.TV Desktop ${TAG}" \
+              --notes-file release-notes.md \
+              $PRERELEASE_FLAG
+          fi

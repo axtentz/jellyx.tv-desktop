@@ -1,0 +1,19 @@
+[package]
+name = "jellyx-mpv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+libloading.workspace = true
+parking_lot.workspace = true
+libc = "0.2"
+
+[dev-dependencies]
+jellyx-jellyfin = { path = "../jellyx-jellyfin" }

@@ -1,0 +1,1306 @@
+/*
+ * Jellyx.tv Desktop Shell Overrides
+ * Preserves 100% of @jellyx/ui visual aesthetics (#05070A, #A4C9FE, #E01F39, logos,
+ * splash, and Kotlin/Web button layouts) while fixing 10-foot Smart TV layout/scale
+ * assumptions for desktop windows (1920x1080, 1280x720) and tiling (954x1044).
+ */
+
+/* --------------------------------------------------------------------------
+ * 1. Strict Surface Transparency & Base Desktop Chrome
+ * -------------------------------------------------------------------------- */
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #05070A;
+  color: #E6E8EE;
+  cursor: default;
+}
+
+.jx-app-root,
+.jx-shell,
+.jx-screen-body {
+  background-color: #05070A;
+  cursor: default;
+}
+
+.jx-focusable,
+.jx-btn,
+.jx-tab-pill,
+.jx-platform-chip,
+.jx-card,
+.jx-actor-card,
+.jx-cat-item,
+.jx-channel-row,
+button,
+[role='button'],
+a {
+  cursor: pointer;
+}
+
+/* Text selection on inputs, copyable codes, bios, and error messages */
+input,
+textarea,
+.jx-input {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.jx-offline-banner,
+.jx-quick-connect-code,
+.jx-telemetry-hud,
+.jx-person-modal-bio,
+.jx-setup-card [role='alert'],
+[role='alert'],
+.jx-setup-card div[style*='--jx-error'],
+.jx-screen-body div[style*='--jx-error'],
+.jx-screen-body p {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Opaque #05070A surface everywhere (catalog, setup, and docked libmpv controls panel) */
+html.jx-avplay-transparent,
+body.jx-avplay-transparent,
+html.jx-avplay-transparent body,
+html.jx-avplay-transparent #root,
+html.jx-avplay-transparent .jx-app-root,
+body.jx-avplay-transparent .jx-app-root,
+.jx-avplay-transparent .jx-app-root,
+html.jx-avplay-transparent .jx-player-root,
+body.jx-avplay-transparent .jx-player-root,
+.jx-avplay-transparent .jx-player-root,
+.jx-player-root {
+  background: #05070A !important;
+  background-color: #05070A !important;
+}
+
+html.jx-avplay-transparent .jx-player-video {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Subtle desktop scrollbars matching Jellyx dark palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(141, 145, 153, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(141, 145, 153, 0.58);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Desktop Mouse + Keyboard Focus Polish (Prevent overflow:hidden clipping)
+ * -------------------------------------------------------------------------- */
+.jx-focusable--focused,
+.jx-focusable:focus-visible {
+  border-color: var(--jx-primary);
+  transform: translate3d(0, 0, 0);
+  box-shadow: 0 0 0 1px rgba(164, 201, 254, 0.35);
+  z-index: 4;
+}
+
+.jx-btn {
+  white-space: nowrap;
+}
+
+.jx-btn--focused,
+.jx-btn:focus-visible {
+  transform: translate3d(0, 0, 0);
+  box-shadow: 0 0 0 2px rgba(164, 201, 254, 0.28);
+  z-index: 5;
+}
+
+.jx-tab-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.jx-tab-pill--focused,
+.jx-tab-pill:focus-visible {
+  transform: translate3d(0, 0, 0);
+  box-shadow: 0 0 0 1px rgba(230, 232, 238, 0.35);
+}
+
+.jx-platform-chip {
+  flex-shrink: 0;
+}
+
+.jx-platform-chip--focused,
+.jx-platform-chip:focus-visible {
+  transform: translate3d(0, 0, 0);
+  box-shadow: 0 0 0 1px rgba(164, 201, 254, 0.35);
+}
+
+/* Gentle card lift so posters and borders are never clipped in rows/grids */
+.jx-card--focused,
+.jx-card:focus-visible {
+  border-color: var(--jx-primary);
+  transform: translate3d(0, -2px, 0) scale(1.015);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 6;
+}
+
+.jx-actor-card--focused,
+.jx-actor-card:focus-visible {
+  border-color: var(--jx-primary);
+  transform: translate3d(0, -2px, 0) scale(1.015);
+  z-index: 6;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Top Navigation & Platform Bar Scroll Hygiene
+ * -------------------------------------------------------------------------- */
+.jx-topbar {
+  gap: 12px;
+  min-width: 0;
+}
+
+.jx-brand {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.jx-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.jx-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.jx-topbar-actions {
+  flex-shrink: 0;
+}
+
+.jx-topbar-actions .jx-btn {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx-platform-bar {
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.jx-platform-bar::-webkit-scrollbar {
+  height: 5px;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Smooth Scrolling & Non-Overlapping Catalog / Ratings / Modals
+ * -------------------------------------------------------------------------- */
+.jx-screen-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* Keep focus borders and lifted cards visible inside horizontal rows */
+.jx-virtual-row-viewport {
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: 10px 8px 14px 8px;
+}
+
+/* Add breathing room and chain mouse wheel smoothly when reaching grid edges */
+.jx-virtual-grid-viewport {
+  min-height: 0;
+  padding: 6px 8px 24px 6px;
+  overscroll-behavior-y: auto;
+}
+
+/* Ensure overlay rating badges sit cleanly above the bottom progress track */
+.jx-card-ratings-overlay {
+  bottom: 4px;
+  padding: 20px 7px 6px 7px;
+  gap: 0;
+}
+
+.jx-card-ratings-overlay .jx-rating-badge {
+  margin-right: 4px;
+  margin-bottom: 3px;
+}
+
+.jx-card-body {
+  overflow: hidden;
+}
+
+.jx-actors-row {
+  padding: 8px 6px 14px 6px;
+}
+
+.jx-hero-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jx-hero-actions > * + * {
+  margin-left: 0;
+}
+
+/* Keep modals within short desktop heights (e.g. 720px) */
+.jx-modal-backdrop {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.jx-modal {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.jx-person-modal {
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Setup Screen (Centered, Scrollable at 720px height & 954px width)
+ * -------------------------------------------------------------------------- */
+.jx-app-root > .jx-screen-body:has(.jx-setup-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 32px !important;
+  overflow-y: auto;
+}
+
+.jx-setup-card {
+  width: 100%;
+  max-width: 900px;
+  margin: auto 0;
+  box-sizing: border-box;
+}
+
+.jx-setup-card > div:first-child {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.jx-quick-connect-code {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Item Detail Layout (Real TSX structure + .jx-detail-* hooks)
+ * -------------------------------------------------------------------------- */
+.jx-detail-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.jx-detail-poster {
+  flex-shrink: 0;
+}
+
+.jx-detail-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.jx-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Player OSD & Sober Kotlin TV Docked Controls Bar (LIBMPV_DESKTOP)
+ * -------------------------------------------------------------------------- */
+.jx-player-root {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #1B2230;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.jx-player-topbar {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  flex-shrink: 0;
+  padding: 10px 22px 6px 22px;
+  background: #05070A;
+  background-color: #05070A;
+}
+
+.jx-player-osd {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex-shrink: 0;
+  padding: 6px 22px 12px 22px;
+  background: #05070A;
+  background-color: #05070A;
+}
+
+.jx-player-action-row {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.jx-player-action-row > * + * {
+  margin-left: 0;
+}
+
+.jx-player-action-row .jx-btn {
+  padding: 7px 11px !important;
+  font-size: 13px !important;
+}
+
+.jx-player-volume-wrap {
+  flex-shrink: 0;
+}
+
+.jx-player-seek-tooltip {
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx-telemetry-hud {
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 24px);
+  background-color: #0B0E14;
+  overflow-y: auto;
+}
+
+.jx-player-autonext-card {
+  max-width: calc(100vw - 32px);
+}
+
+.jx-ended-overlay {
+  background-color: #05070A;
+  overflow-y: auto;
+}
+
+/* Material3 TV desktop hover/focus polish (1:1 with theme.css) */
+.jx-player-icon-btn {
+  border: none;
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.jx-player-icon-btn:hover,
+.jx-player-icon-btn:focus-visible,
+.jx-player-icon-btn--focused {
+  background-color: #E1E2E8;
+  color: #2E3035;
+  transform: scale(1.06);
+}
+
+.jx-player-icon-btn--active {
+  background-color: var(--jx-primary);
+  color: var(--jx-on-primary);
+}
+
+.jx-player-icon-btn--active:hover,
+.jx-player-icon-btn--active:focus-visible,
+.jx-player-icon-btn--active.jx-player-icon-btn--focused {
+  background-color: #E1E2E8;
+  color: #2E3035;
+  transform: scale(1.06);
+}
+
+.jx-player-icon-btn--danger {
+  color: #EF4444;
+}
+
+.jx-player-icon-btn:active {
+  background-color: #CBD5E1;
+  color: #2E3035;
+}
+
+.jx-player-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.jx-player-play-btn {
+  border: none;
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.jx-player-play-btn:hover,
+.jx-player-play-btn:focus-visible,
+.jx-player-play-btn--focused {
+  background-color: #E1E2E8;
+  color: #2E3035;
+  transform: scale(1.06);
+}
+
+.jx-player-play-btn:active {
+  background-color: #CBD5E1;
+  color: #2E3035;
+}
+
+.jx-player-resize-pill,
+.jx-player-ch-pill {
+  border: none;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.jx-player-resize-pill:hover,
+.jx-player-resize-pill:focus-visible,
+.jx-player-resize-pill--focused,
+.jx-player-ch-pill:hover,
+.jx-player-ch-pill:focus-visible,
+.jx-player-ch-pill--focused {
+  background-color: #E1E2E8;
+  color: #2E3035;
+  transform: scale(1.06);
+}
+
+.jx-player-resize-pill:active,
+.jx-player-ch-pill:active {
+  background-color: #CBD5E1;
+  color: #2E3035;
+}
+
+.jx-profile-btn {
+  flex-shrink: 0;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.jx-profile-btn:hover {
+  background-color: #202633;
+  border-color: #A4C9FE;
+  color: #FFFFFF;
+}
+
+.jx-profile-btn:focus-visible,
+.jx-profile-btn--focused {
+  border-color: #A4C9FE;
+  background-color: #1F4876;
+  color: #D3E3FF;
+  box-shadow: 0 0 0 2px rgba(164, 201, 254, 0.3);
+}
+
+.jx-profile-btn:active {
+  background-color: #27588E;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. Live TV Header Hygiene
+ * -------------------------------------------------------------------------- */
+.jx-livetv-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jx-livetv-header-left {
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jx-livetv-header-left > * + * {
+  margin-left: 0;
+}
+
+.jx-livetv-header-left .jx-input {
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. Responsive: Compact Desktop / Laptop (<= 1200px, e.g. 1280x720 scaled)
+ * -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  .jx-topbar {
+    height: 64px;
+    padding: 0 20px;
+  }
+
+  .jx-brand-title {
+    margin-left: 9px;
+    font-size: 18px;
+  }
+
+  .jx-tab-pill {
+    padding: 7px 13px;
+    margin: 0 3px;
+    font-size: 14px;
+  }
+
+  .jx-topbar-actions .jx-btn {
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+    max-width: 180px;
+  }
+
+  .jx-platform-bar {
+    padding: 8px 20px;
+  }
+
+  .jx-platform-chip {
+    padding: 6px 12px;
+    margin-right: 8px;
+    font-size: 13px;
+  }
+
+  .jx-screen-body {
+    padding: 16px 22px 26px 22px;
+  }
+
+  .jx-app-root > .jx-screen-body:has(.jx-setup-card) {
+    padding: 18px 22px !important;
+  }
+
+  .jx-app-root > .jx-screen-body:has(.jx-settings-grid) {
+    padding: 20px 24px !important;
+  }
+
+  .jx-setup-card {
+    padding: 22px;
+  }
+
+  .jx-quick-connect-code {
+    font-size: 40px;
+    letter-spacing: 0.16em;
+  }
+
+  .jx-hero {
+    min-height: 245px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+
+  .jx-hero-title {
+    font-size: 28px;
+  }
+
+  .jx-hero-overview {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Item Detail compact poster & title */
+  .jx-detail-poster,
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    > div:first-child:has(> img, > .jx-card-placeholder) {
+    width: 200px !important;
+    height: 296px !important;
+    margin-right: 22px !important;
+  }
+
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    h1 {
+    font-size: 28px !important;
+  }
+
+  .jx-livetv-panel--categories {
+    width: 190px;
+  }
+
+  .jx-player-topbar {
+    padding: 16px 24px;
+  }
+
+  .jx-player-osd {
+    padding: 16px 24px 20px 24px;
+  }
+
+  .jx-player-action-row .jx-btn {
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  .jx-skip-btn {
+    right: 24px;
+    bottom: 132px;
+  }
+
+  .jx-player-autonext-card {
+    right: 24px;
+    bottom: 128px;
+  }
+
+  .jx-telemetry-hud {
+    left: 24px;
+    top: 68px;
+    width: 350px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 10. Responsive: Short Desktop Height (e.g. 1280x720)
+ * -------------------------------------------------------------------------- */
+@media (max-height: 760px) {
+  .jx-app-root > .jx-screen-body:has(.jx-setup-card) {
+    padding: 14px 24px !important;
+  }
+
+  .jx-setup-card {
+    margin: 0 auto;
+    padding: 20px 24px;
+  }
+
+  .jx-setup-card > div:first-child {
+    margin-bottom: 12px !important;
+  }
+
+  .jx-quick-connect-code {
+    font-size: 38px;
+    margin: 8px 0;
+  }
+
+  .jx-hero {
+    min-height: 220px;
+    padding: 18px 24px;
+  }
+
+  .jx-player-topbar {
+    padding: 14px 24px;
+  }
+
+  .jx-player-osd {
+    padding: 14px 24px 18px 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 11. Responsive: Narrow / Hyprland Tiling (<= 980px, e.g. 954x1044)
+ * -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  /* Two-tier compact topbar: brand + settings on top, full scrollable tabs below */
+  .jx-topbar {
+    height: auto;
+    min-height: 54px;
+    padding: 8px 14px 6px 14px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .jx-brand {
+    order: 1;
+  }
+
+  .jx-brand-title {
+    font-size: 17px;
+  }
+
+  .jx-topbar-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .jx-topbar-actions .jx-btn {
+    padding: 6px 11px !important;
+    font-size: 12.5px !important;
+    max-width: 170px;
+  }
+
+  .jx-tabs {
+    order: 3;
+    width: 100%;
+    padding: 4px 0 2px 0;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  .jx-tab-pill {
+    padding: 6px 12px;
+    margin: 0 6px 0 0;
+    font-size: 13px;
+  }
+
+  .jx-platform-bar {
+    padding: 7px 14px 9px 14px;
+  }
+
+  .jx-platform-chip {
+    padding: 5px 10px;
+    margin-right: 7px;
+    font-size: 12.5px;
+  }
+
+  .jx-platform-badge {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    font-size: 9px;
+  }
+
+  .jx-screen-body {
+    padding: 14px 16px 24px 16px;
+  }
+
+  /* Setup screen stacks Quick Connect + Form cleanly with scrolling */
+  .jx-app-root > .jx-screen-body:has(.jx-setup-card) {
+    padding: 16px !important;
+  }
+
+  .jx-setup-card {
+    padding: 18px;
+    margin: 0 auto;
+  }
+
+  .jx-setup-card > div:last-child {
+    flex-direction: column !important;
+    gap: 16px;
+  }
+
+  .jx-setup-card > div:last-child > div:first-child {
+    margin-right: 0 !important;
+    padding: 16px !important;
+  }
+
+  .jx-quick-connect-code {
+    font-size: 34px;
+    letter-spacing: 0.14em;
+    margin: 10px 0;
+  }
+
+  /* Settings single-column on narrow tiling */
+  .jx-app-root > .jx-screen-body:has(.jx-settings-grid) {
+    padding: 16px !important;
+  }
+
+  .jx-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-gap: 14px;
+  }
+
+  /* Hero compact */
+  .jx-hero {
+    min-height: 210px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .jx-hero-title {
+    font-size: 24px;
+  }
+
+  .jx-hero-overview {
+    font-size: 13.5px;
+    margin: 8px 0 14px 0;
+  }
+
+  /* Item Detail compact layout (poster beside meta cleanly, zero overlap) */
+  .jx-detail-header {
+    gap: 16px;
+  }
+
+  .jx-detail-poster,
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    > div:first-child:has(> img, > .jx-card-placeholder) {
+    width: 164px !important;
+    height: 242px !important;
+    margin-right: 16px !important;
+  }
+
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    h1 {
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+  }
+
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    p {
+    font-size: 14px !important;
+    margin: 10px 0 14px 0 !important;
+  }
+
+  /* Live TV stacks categories bar on top so channels & EPG stay wide & readable */
+  .jx-livetv-panels {
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 10px;
+  }
+
+  .jx-livetv-panel--categories {
+    width: 100%;
+    max-height: 148px;
+    margin-right: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-content: flex-start;
+  }
+
+  .jx-livetv-panel--categories .jx-cat-item {
+    margin-bottom: 0;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .jx-livetv-panel--channels {
+    margin-right: 0;
+    min-height: 260px;
+    flex: 1 1 280px;
+  }
+
+  .jx-livetv-panel--detail {
+    flex: 0 0 auto;
+    padding: 14px;
+  }
+
+  /* Person Modal stacks header nicely on narrow screens */
+  .jx-person-modal {
+    width: 96%;
+    padding: 18px;
+  }
+
+  .jx-person-modal-name {
+    font-size: 22px;
+  }
+
+  /* Player OSD wraps cleanly inside 954px width */
+  .jx-player-topbar {
+    padding: 12px 16px;
+  }
+
+  .jx-player-osd {
+    padding: 12px 16px 16px 16px;
+  }
+
+  .jx-player-action-row {
+    gap: 6px;
+  }
+
+  .jx-player-action-row > div {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .jx-player-action-row .jx-btn {
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+
+  .jx-player-volume-wrap {
+    padding: 0;
+  }
+
+  .jx-player-volume-wrap input[type='range'] {
+    width: 60px !important;
+  }
+
+  .jx-subtitle-overlay {
+    left: 5%;
+    right: 5%;
+    bottom: 112px;
+  }
+
+  .jx-subtitle-cue {
+    font-size: 22px;
+    padding: 5px 12px;
+  }
+
+  .jx-skip-btn {
+    right: 16px;
+    bottom: 150px;
+  }
+
+  .jx-player-autonext-card {
+    right: 16px;
+    bottom: 150px;
+    width: 300px;
+  }
+
+  .jx-telemetry-hud {
+    left: 16px;
+    top: 64px;
+    width: 320px;
+  }
+
+  .jx-player-drawer,
+  .jx-drawer-overlay {
+    width: min(360px, 90vw);
+    padding: 18px 14px;
+  }
+}
+
+/* Very narrow windows (e.g. half-tiling on small laptops) */
+@media (max-width: 680px) {
+  .jx-detail-header,
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child:has(> div:first-child > img, > div:first-child > .jx-card-placeholder) {
+    flex-direction: column !important;
+  }
+
+  .jx-detail-poster,
+  .jx-app-root > .jx-screen-body:not(:has(.jx-settings-grid)):not(:has(.jx-setup-card))
+    > div
+    > div:first-child
+    > div:first-child:has(> img, > .jx-card-placeholder) {
+    width: 150px !important;
+    height: 222px !important;
+    margin-right: 0 !important;
+    margin-bottom: 14px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 12. Docked & Floating Player Height States (strictly scoped to player view)
+ * -------------------------------------------------------------------------- */
+
+/* Compact single-line floating mini-player bar (44-52px height) */
+.jx-player-root .jx-player-mini-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  min-height: 44px;
+  max-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 10px 0 12px;
+  background: #05070A;
+  background-color: #05070A;
+  border-top: 1px solid #2B303B;
+  color: #E6E8EE;
+  z-index: 40;
+  overflow: hidden;
+  user-select: none;
+}
+
+.jx-player-root .jx-player-mini-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.jx-player-root .jx-player-mini-progress-fill {
+  height: 100%;
+  background-color: var(--jx-primary, #A4C9FE);
+  transition: width 150ms linear;
+}
+
+.jx-player-root .jx-player-mini-drag {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+  cursor: move;
+}
+
+.jx-player-root .jx-player-mini-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #E6E8EE;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx-player-root .jx-player-mini-subtitle {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #8C96A3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx-player-root .jx-player-mini-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.jx-player-root .jx-player-mini-actions > * + * {
+  margin-left: 6px;
+}
+
+.jx-player-root .jx-player-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #E6E8EE;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.jx-player-root .jx-player-mini-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.jx-player-root .jx-player-mini-btn:focus-visible {
+  border-color: var(--jx-primary, #A4C9FE);
+  background-color: rgba(164, 201, 254, 0.2);
+}
+
+.jx-player-root .jx-player-mini-btn--primary {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.jx-player-root .jx-player-mini-btn--primary:hover,
+.jx-player-root .jx-player-mini-btn--primary:focus-visible {
+  background-color: #E1E2E8;
+  color: #2E3035;
+}
+
+/* Expanded docked panel (e.g. 420px WebView height with overlays/drawers/telemetry) */
+@media (min-height: 221px) and (max-height: 560px) {
+  .jx-app-root:has(.jx-player-root),
+  .jx-app-root:has(.jx-player-root) .jx-player-root {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: #05070A !important;
+    background-color: #05070A !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-topbar {
+    padding: 10px 18px 4px 18px;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-osd {
+    margin-top: auto;
+    padding: 6px 18px 12px 18px;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-skip-btn {
+    position: fixed;
+    top: 14px;
+    right: 24px;
+    bottom: auto;
+    z-index: 20;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: #05070A;
+    overflow-y: auto;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: calc(100vh - 20px);
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--jx-outline-variant);
+    background-color: #0E131B;
+    overflow-y: auto;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-modal .jx-platform-chip:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-drawer,
+  .jx-app-root:has(.jx-player-root) .jx-drawer-overlay {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    right: auto;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 32px));
+    max-height: calc(100vh - 20px);
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid var(--jx-outline-variant);
+    background-color: #0E131B;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-telemetry-hud {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: calc(100% - 28px);
+    max-width: 720px;
+    max-height: calc(100vh - 16px);
+    margin: 8px 14px;
+    padding: 10px 14px;
+    background-color: #0B0E14;
+    overflow-y: auto;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-ended-overlay {
+    padding: 18px 24px;
+    background-color: #05070A;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+}
+
+/* Compact docked player bar (108px WebView height) & floating mini-bar (52px) */
+@media (min-height: 25px) and (max-height: 220px) {
+  .jx-app-root:has(.jx-player-root),
+  .jx-app-root:has(.jx-player-root) .jx-player-root {
+    overflow: hidden !important;
+    background: #05070A !important;
+    background-color: #05070A !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-root {
+    justify-content: flex-end;
+    background: #05070A;
+    overflow: hidden;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-topbar {
+    padding: 6px 24px 2px 24px;
+    min-height: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-osd {
+    padding: 10px 24px 12px 24px;
+    background: #05070A;
+    min-height: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-osd > div:first-child {
+    margin-bottom: 8px !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-skip-btn {
+    position: fixed;
+    top: 8px;
+    right: 24px;
+    bottom: auto;
+    z-index: 20;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-seekbar {
+    height: 14px;
+    margin: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-action-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-action-row > div {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-action-row .jx-btn {
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-icon-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-play-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-resize-pill {
+    height: 26px;
+    padding: 0 9px;
+  }
+}
+
+/* Collapsed player bar (1px WebView height: strictly scoped to active player) */
+@media (max-height: 24px) {
+  .jx-app-root:has(.jx-player-root),
+  .jx-app-root:has(.jx-player-root) .jx-player-root {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+    background: #05070A !important;
+    background-color: #05070A !important;
+    scrollbar-width: none !important;
+  }
+
+  .jx-app-root:has(.jx-player-root)::-webkit-scrollbar,
+  .jx-app-root:has(.jx-player-root) .jx-player-root::-webkit-scrollbar,
+  .jx-app-root:has(.jx-player-root) *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .jx-app-root:has(.jx-player-root) .jx-player-root > * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}

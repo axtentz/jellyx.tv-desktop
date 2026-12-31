@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@jellyx/ui": ["../../jellyx-smarttv/packages/ui/src/index.ts"],
+      "@jellyx/core": ["../../jellyx-smarttv/packages/core/src/index.ts"],
+      "@jellyx/jellyfin": ["../../jellyx-smarttv/packages/jellyfin/src/index.ts"],
+      "@jellyx/platform": ["../../jellyx-smarttv/packages/platform/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
