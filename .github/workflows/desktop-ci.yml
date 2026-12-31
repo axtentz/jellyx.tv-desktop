@@ -81,7 +81,7 @@ jobs:
           args: --bundles deb,appimage
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jellyxtv-linux-x64
           path: |
@@ -165,7 +165,7 @@ jobs:
           args: --bundles nsis,msi
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jellyxtv-windows-x64
           path: |
