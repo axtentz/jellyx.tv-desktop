@@ -28,7 +28,7 @@ futures-util = "0.3"
 url = "2"
 dirs = "5"
 chrono = { version = "0.4", features = ["serde"] }
-libloading = "0.8"
+libloading = "0.9"
 parking_lot = "0.12"
 raw-window-handle = "0.6"
 tauri = "2"
